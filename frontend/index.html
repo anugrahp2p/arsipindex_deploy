@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arsipindex</title>
+
+    <!-- CSS kritis untuk app shell: teks pertama bisa tampil sebelum JavaScript selesai dimuat -->
+    <style>
+      body { margin: 0; background: #f6f5f1; }
+      .boot {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #1b4332;
+      }
+      .boot strong { display: block; font-size: 28px; font-weight: 700; }
+      .boot span { font-size: 14px; color: #525852; }
+    </style>
+
+    <!-- Font dimuat paralel & tidak memblokir render (sebelumnya via @import di CSS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
+    </noscript>
+  </head>
+  <body>
+    <div id="root">
+      <!-- App shell statis: otomatis diganti React setelah JavaScript siap -->
+      <div class="boot"><strong>Arsipindex</strong><span>Memuat arsip bacaanmu…</span></div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
