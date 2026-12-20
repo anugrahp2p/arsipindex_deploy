@@ -29,7 +29,7 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  await app.listen(Number(process.env.PORT) || 3001, '0.0.0.0');
+  await app.listen(Number(process.env.PORT) || 3001);
 }
 
 void bootstrap();

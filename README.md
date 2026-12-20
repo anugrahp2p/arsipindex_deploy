@@ -45,4 +45,4 @@ Alur: `Frontend -> POST /ai/book-draft (JWT) -> Backend (guard, validasi DTO) ->
 
 ## Deployment
 
-Panduan deploy ke Render (backend, frontend, PostgreSQL), audit konfigurasi, dan catatan migrasi ada di [DEPLOY.md](DEPLOY.md). Blueprint infrastruktur ada di `render.yaml`.
+Panduan deploy ke Vercel (frontend dan backend) dengan PostgreSQL di Neon, audit konfigurasi, dan catatan migrasi ada di [DEPLOY.md](DEPLOY.md).
