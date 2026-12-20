@@ -8,14 +8,8 @@ import {
 import type { Request } from 'express';
 
 const WINDOW_MS = 60_000;
-const MAX_REQUESTS = 10; // per pengguna per menit
+const MAX_REQUESTS = 10;
 
-/**
- * Pembatas laju sederhana (in-memory) per pengguna untuk endpoint AI.
- * Mencegah satu akun menghabiskan kuota gratis provider (OWASP LLM10).
- * Harus dipasang SETELAH JwtAuthGuard agar `request.user` sudah terisi.
- * Catatan: state ada di memori proses; untuk >1 instance gunakan Redis.
- */
 @Injectable()
 export class AiRateLimitGuard implements CanActivate {
   private readonly hits = new Map<string, number[]>();
@@ -38,7 +32,6 @@ export class AiRateLimitGuard implements CanActivate {
     recent.push(now);
     this.hits.set(key, recent);
 
-    // Bersihkan entri kedaluwarsa agar Map tidak tumbuh tanpa batas.
     if (this.hits.size > 1000) {
       for (const [k, v] of this.hits) {
         if (v.every((t) => now - t >= WINDOW_MS)) this.hits.delete(k);

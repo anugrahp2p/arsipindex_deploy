@@ -14,6 +14,11 @@ enum ReadingStatus {
   selesai
 }
 
+enum NoteType {
+  NOTE
+  QUOTE
+}
+
 model Book {
   id        String        @id @default(uuid())
   title     String
@@ -23,18 +28,43 @@ model Book {
   pages     Int           @default(0)
   status    ReadingStatus @default(rencana)
   coverUrl  String?
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes     Note[]
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
+  @@index([userId])
   @@map("books")
 }
 
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
+  name         String?
+  avatarUrl    String?
   passwordHash String
+  books        Book[]
+  notes        Note[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@map("users")
+}
+
+model Note {
+  id         String   @id @default(uuid())
+  type       NoteType @default(NOTE)
+  content    String
+  pageNumber Int?
+  bookId     String
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([bookId, createdAt])
+  @@index([userId])
+  @@map("notes")
 }

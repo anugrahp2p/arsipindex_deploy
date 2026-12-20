@@ -12,7 +12,6 @@ export interface BookDraft {
   status: BookStatus;
 }
 
-/** Field yang TIDAK bisa dipercaya dari AI dan perlu diisi/diperiksa manusia. */
 export type DraftField = 'title' | 'author' | 'category' | 'year';
 
 export interface NormalizedBookDraft {
@@ -20,14 +19,13 @@ export interface NormalizedBookDraft {
   unresolved: DraftField[];
 }
 
-export const FALLBACK_CATEGORY: BookCategory = 'Sastra'; // sama dengan default kolom DB
+export const FALLBACK_CATEGORY: BookCategory = 'Sastra';
 export const FALLBACK_STATUS: BookStatus = 'rencana';
 
-const MAX_TITLE = 300; // = @MaxLength CreateBookDto.title
-const MAX_AUTHOR = 200; // = @MaxLength CreateBookDto.author
+const MAX_TITLE = 300;
+const MAX_AUTHOR = 200;
 const MAX_PAGES = 100000;
 
-/** Buang karakter kontrol, rapikan spasi, potong ke batas panjang. */
 function cleanText(value: unknown, max: number): string {
   if (typeof value !== 'string') return '';
   return value
@@ -45,17 +43,11 @@ function toInt(value: unknown): number | null {
   return null;
 }
 
-/**
- * Mengubah teks balasan mentah model menjadi nilai apa pun yang bisa diperiksa.
- * TIDAK PERNAH melempar error: balasan yang bukan JSON (mis. "HACKED")
- * menghasilkan null, lalu normalizeBookDraft() mengubahnya menjadi fallback.
- */
 export function parseModelContent(content: unknown): unknown {
   if (typeof content !== 'string') return null;
   try {
     return JSON.parse(content);
   } catch {
-    // Model kadang membungkus JSON dengan teks/markdown: ambil objek terluar.
     const start = content.indexOf('{');
     const end = content.lastIndexOf('}');
     if (start !== -1 && end > start) {
@@ -69,13 +61,6 @@ export function parseModelContent(content: unknown): unknown {
   }
 }
 
-/**
- * normalize(): memvalidasi ULANG setiap field hasil model.
- * - Hanya 6 field yang dikenal yang diambil; key lain / teks tambahan dibuang.
- * - Tipe, panjang, dan nilai enum diperiksa; yang tidak sesuai diganti fallback.
- * - Field wajib (title, author, category, year) yang gagal dicatat di `unresolved`
- *   supaya UI meminta pengguna mengisinya, bukan menebak diam-diam.
- */
 export function normalizeBookDraft(raw: unknown): NormalizedBookDraft {
   const obj =
     raw !== null && typeof raw === 'object' && !Array.isArray(raw)

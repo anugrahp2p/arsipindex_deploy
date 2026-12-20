@@ -6,6 +6,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from './auth.types';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
@@ -21,6 +22,7 @@ export class AuthService {
   async register(dto: RegisterDto) {
     const existing = await this.prisma.user.findUnique({
       where: { email: dto.email },
+      select: { id: true },
     });
     if (existing) {
       throw new ConflictException('Email sudah terdaftar');
@@ -28,15 +30,32 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
     const user = await this.prisma.user.create({
-      data: { email: dto.email, passwordHash },
+      data: {
+        name: dto.name,
+        email: dto.email,
+        passwordHash,
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        avatarUrl: true,
+      },
     });
 
-    return this.buildToken(user.id, user.email);
+    return this.buildToken(user);
   }
 
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        avatarUrl: true,
+        passwordHash: true,
+      },
     });
     if (!user) {
       throw new UnauthorizedException('Email atau password salah');
@@ -47,11 +66,19 @@ export class AuthService {
       throw new UnauthorizedException('Email atau password salah');
     }
 
-    return this.buildToken(user.id, user.email);
+    return this.buildToken({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      avatarUrl: user.avatarUrl,
+    });
   }
 
-  private buildToken(sub: string, email: string) {
-    const accessToken = this.jwtService.sign({ sub, email });
-    return { accessToken, user: { id: sub, email } };
+  private buildToken(user: AuthUser) {
+    const accessToken = this.jwtService.sign({
+      sub: user.id,
+      email: user.email,
+    });
+    return { accessToken, user };
   }
 }

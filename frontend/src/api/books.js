@@ -1,5 +1,4 @@
 import { clearSession, getToken } from "./auth";
-import { buildBooksQuery } from "../utils/bookHelpers";
 import { API_URL as BASE_URL } from "./config";
 
 async function request(path, options = {}) {
@@ -18,7 +17,6 @@ async function request(path, options = {}) {
   }
 
   if (res.status === 401) {
-    // Token tidak ada / kedaluwarsa: hapus sesi lalu minta App kembali ke halaman login.
     clearSession();
     window.dispatchEvent(new Event("auth:expired"));
     throw new Error("Sesi berakhir, silakan login kembali.");
@@ -28,18 +26,26 @@ async function request(path, options = {}) {
 
   const body = await res.json().catch(() => null);
   if (!res.ok) {
-    // Filter backend selalu mengembalikan { statusCode, path, timestamp, message }
-    // dengan message berupa string atau array string.
     const msg = Array.isArray(body?.message)
       ? body.message.join(", ")
       : (body?.message ?? `Permintaan gagal (${res.status})`);
     throw new Error(msg);
   }
+  if (body === null) {
+    throw new Error(
+      "Respons server tidak valid. Pastikan VITE_API_URL mengarah ke backend.",
+    );
+  }
   return body;
 }
 
-export function fetchBooks(filters = {}) {
-  return request(`/books${buildBooksQuery(filters)}`);
+export function fetchBooks({ status, category, search } = {}) {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (category) params.set("category", category);
+  if (search) params.set("search", search);
+  const qs = params.toString();
+  return request(`/books${qs ? `?${qs}` : ""}`);
 }
 
 export const fetchStats = () => request("/books/stats");
@@ -51,10 +57,6 @@ export const updateBook = (id, data) =>
   request(`/books/${id}`, { method: "PATCH", body: JSON.stringify(data) });
 
 export const deleteBook = (id) => request(`/books/${id}`, { method: "DELETE" });
-
-// Fitur AI (Tugas 13): hasilnya hanya DRAF untuk mengisi form, tidak tersimpan otomatis.
-export const draftBookFromText = (text) =>
-  request("/ai/book-draft", { method: "POST", body: JSON.stringify({ text }) });
 
 export const sendChatMessage = (message) =>
   request("/ai/chat", { method: "POST", body: JSON.stringify({ message }) });

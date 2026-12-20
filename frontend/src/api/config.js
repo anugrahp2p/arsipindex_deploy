@@ -5,6 +5,6 @@ export const API_URL =
 
 if (!API_URL) {
   console.error(
-    "VITE_API_URL belum diisi saat build. Atur di environment build hosting lalu build ulang.",
+    "VITE_API_URL belum diisi saat build. Atur di environment hosting lalu build ulang.",
   );
 }

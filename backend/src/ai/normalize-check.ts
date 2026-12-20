@@ -1,5 +1,3 @@
-// Pengecekan cepat normalizeBookDraft() tanpa framework uji.
-// Jalankan: npm run ai:check   (keluar dengan kode 1 jika ada yang gagal)
 import assert from 'node:assert/strict';
 import { normalizeBookDraft, parseModelContent } from './book-draft.normalizer';
 

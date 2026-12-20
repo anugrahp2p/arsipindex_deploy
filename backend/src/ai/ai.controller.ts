@@ -1,17 +1,24 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import type { AuthenticatedRequest } from '../auth/auth.types';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AiRateLimitGuard } from './ai-rate-limit.guard';
 import { AiService } from './ai.service';
 import { BookDraftDto } from './dto/book-draft.dto';
 import { ChatAiDto } from './dto/chat-ai.dto';
 
-// Urutan guard penting: autentikasi dulu, baru pembatasan laju per pengguna.
 @Controller('ai')
 @UseGuards(JwtAuthGuard, AiRateLimitGuard)
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 
-  // Tidak membuat data apa pun di server -> 200, bukan 201.
   @Post('book-draft')
   @HttpCode(HttpStatus.OK)
   bookDraft(@Body() dto: BookDraftDto) {
@@ -20,7 +27,7 @@ export class AiController {
 
   @Post('chat')
   @HttpCode(HttpStatus.OK)
-  chat(@Body() dto: ChatAiDto) {
-    return this.aiService.chatWithBooks(dto.message);
+  chat(@Req() req: AuthenticatedRequest, @Body() dto: ChatAiDto) {
+    return this.aiService.chatWithBooks(req.user.id, dto.message);
   }
 }

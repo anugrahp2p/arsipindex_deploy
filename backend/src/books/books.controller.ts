@@ -9,48 +9,53 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../auth/auth.types';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { QueryBooksDto } from './dto/query-books.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
 
-@Controller('books')
 @UseGuards(JwtAuthGuard)
+@Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
 
   @Get()
-  findAll(@Query() query: QueryBooksDto) {
-    return this.booksService.findAll(query);
+  findAll(@Req() req: AuthenticatedRequest, @Query() query: QueryBooksDto) {
+    return this.booksService.findAll(req.user.id, query);
   }
 
-  // Harus dideklarasikan SEBELUM ':id' agar 'stats' tidak dianggap sebagai id.
   @Get('stats')
-  getStats() {
-    return this.booksService.getStats();
+  getStats(@Req() req: AuthenticatedRequest) {
+    return this.booksService.getStats(req.user.id);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.booksService.findOne(id);
+  findOne(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.booksService.findOne(req.user.id, id);
   }
 
   @Post()
-  create(@Body() dto: CreateBookDto) {
-    return this.booksService.create(dto);
+  create(@Req() req: AuthenticatedRequest, @Body() dto: CreateBookDto) {
+    return this.booksService.create(req.user.id, dto);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateBookDto) {
-    return this.booksService.update(id, dto);
+  update(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateBookDto,
+  ) {
+    return this.booksService.update(req.user.id, id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {
-    return this.booksService.remove(id);
+  remove(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.booksService.remove(req.user.id, id);
   }
 }

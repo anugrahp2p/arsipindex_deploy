@@ -4,11 +4,6 @@ import { IsString, MaxLength, MinLength } from 'class-validator';
 export const BOOK_DRAFT_MIN = 5;
 export const BOOK_DRAFT_MAX = 1000;
 
-/**
- * Input endpoint POST /ai/book-draft.
- * Batas panjang dipasang SEBELUM teks dikirim ke provider AI (mengurangi biaya,
- * ruang untuk prompt injection panjang, dan risiko penyalahgunaan kuota).
- */
 export class BookDraftDto {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
